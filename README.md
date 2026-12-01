@@ -523,10 +523,9 @@ someone their data is harder to repair than it is.
 Twelve characters in Unicode carry direction and nothing else. They are zero-width,
 they survive a proofread, and almost nothing handles all twelve the same way.
 
-The blind spot is real and measured. `nmt_nfkc`, the **default normalizer for
-SentencePiece training**, maps `U+200E` LEFT-TO-RIGHT MARK and `U+200F` RIGHT-TO-LEFT
-MARK to a space and leaves the other ten alone — including `U+061C` ARABIC LETTER
-MARK, which does for Arabic-script runs exactly what those two do everywhere else.
+Before SentencePiece 0.2.3, `nmt_nfkc`, the **default normalizer for SentencePiece
+training**, mapped `U+200E` LEFT-TO-RIGHT MARK and `U+200F` RIGHT-TO-LEFT MARK to a
+space but left `U+061C` ARABIC LETTER MARK unchanged.
 On `google/mt5-base`, a phrase goes from 5 pieces to 7 with an ALM in it and is
 unchanged with an RLM; `google/mt5-base` also carries U+061C as its own vocabulary
 token. Same visible text, different token sequence, decided by which pipeline saw it.
@@ -535,11 +534,11 @@ Filed upstream as
 [google/sentencepiece#1331](https://github.com/google/sentencepiece/issues/1331), and
 closed as fixed on 22 September 2026 by Taku Kudo, SentencePiece's author, who mapped
 U+061C to a space in `nmt_nfkc` beside LRM and RLM and added a regression test covering
-all three. The report was the contribution; the fix is his. It is in the repository and
-not in a release: v0.2.2 is the newest and predates it, so the normalizer you install
-today still passes ALM through, and a model that already exists keeps the precompiled
-normalizer it was trained with. That is the `residue` band in the table below, and the
-reason this check is here.
+all three. The report was the contribution; the fix is his.
+[SentencePiece 0.2.3](https://github.com/google/sentencepiece/releases/tag/v0.2.3#6-normalization) shipped the fix on 5 November 2026.
+Existing model files, including the published mT5 tokenizer, retain their embedded
+normalization rules when the library is upgraded. The `residue` band below still
+flags lone marks in source text.
 
 An unterminated scope is a different problem with a different weight:
 
